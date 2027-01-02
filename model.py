@@ -50,11 +50,12 @@ def train_model(df):
     selector = pipeline["select"]
     importance = pd.DataFrame({"Feature": names, "Importance": selector.estimator_.feature_importances_,
                                "Selected": selector.get_support()}).sort_values("Importance", ascending=False)
-    return pipeline, metrics, confusion_matrix(y_test, pred), importance
+    test = pd.DataFrame({"actual": y_test, "probability": pipeline.predict_proba(X_test)[:, 1]})
+    return pipeline, metrics, confusion_matrix(y_test, pred), importance, test
 
 
 if __name__ == "__main__":
-    _, metrics, cm, importance = train_model(load_data())
+    _, metrics, cm, importance, _ = train_model(load_data())
     print({k: round(v, 4) for k, v in metrics.items()})
     print(cm)
     print(importance.to_string(index=False))
